@@ -19,98 +19,42 @@ that pipeline. You hit every problem before anyone names the concept that solves
 
 ## Participants — start here
 
-> **Do all of this the day before the workshop, not on the morning.** The container image is about
-> 2 GB. Twenty people downloading that simultaneously on conference wifi is the most reliable way to
-> lose the first half hour of a four-hour session.
+Do this the day before the workshop. It takes about five minutes and downloads a few hundred MB,
+which is a lot nicer at home than on conference wifi with twenty other people.
 
-### 1. Install the three prerequisites
+Everything runs on your laptop, in this folder. There's no Docker, no cloud account, no Java and
+no credentials, and you don't need admin rights.
 
-| | What | Notes |
+### 1. Install the two prerequisites
+
+| | What | How |
 |---|---|---|
-| 1 | [Docker Desktop](https://www.docker.com/products/docker-desktop/) | Needs admin rights to install. **Windows:** accept the WSL 2 backend when prompted — that is the default and the one you want. **macOS:** pick the Apple Silicon or Intel build to match your Mac. **Linux:** Docker Engine is fine, Desktop isn't required. |
-| 2 | [Visual Studio Code](https://code.visualstudio.com/) | |
-| 3 | The **Dev Containers** extension | Install by ID — `ms-vscode-remote.remote-containers`. Searching the marketplace for "dev container" returns several similarly named extensions; this is the Microsoft one. |
+| 1 | [Visual Studio Code](https://code.visualstudio.com/) with the **Python** and **Jupyter** extensions | Install the extensions from the Extensions panel; both are by Microsoft |
+| 2 | [uv](https://docs.astral.sh/uv/getting-started/installation/), the Python package manager | **macOS/Linux:** `curl -LsSf https://astral.sh/uv/install.sh \| sh`<br>**Windows (PowerShell):** `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 \| iex"` |
 
-Then **start Docker Desktop and leave it running.** On Windows and macOS it is not running just
-because it is installed. Wait for its whale icon to stop animating before the next step.
+You don't need to install Python yourself: uv fetches the right version (3.12) for this
+project.
 
-### 2. Give Docker enough memory
-
-Spark runs a Java virtual machine inside the container. With less than 4 GB available it fails in a
-way that looks like a bug in the workshop (`Java gateway process exited before sending its port
-number`), so set this now:
-
-- **Docker Desktop (Windows/macOS):** Settings → Resources → Memory → at least **4 GB**. 8 GB if
-  you have it to spare.
-- **Linux:** nothing to do; containers use the host's memory directly.
-
-### 3. Clone the repo and open it in VS Code
+### 2. Get the repo and install everything
 
 ```bash
 git clone <this-repo-url>
-cd modern-architecture-course
-code .
+cd modern-storage-rootsacademy-2026
+uv sync
 ```
 
-**Open the repository root** — the folder containing this `README.md`. Opening a subfolder (say,
-`exercises/`) is the single most common way this goes wrong, because VS Code then can't see the
-`.devcontainer/` folder.
+`uv sync` creates a `.venv/` folder in the repo with everything the workshop uses, at the exact
+versions in `uv.lock`.
 
-### 4. Reopen in the container
+### 3. Run the setup check
 
-VS Code should show a notification: **"Folder contains a Dev Container configuration file. Reopen
-folder to develop in a container."** Click **Reopen in Container**.
+Open the repo folder in VS Code (`code .`, or File → Open Folder). Open
+[notebooks/00_setup_check.ipynb](notebooks/00_setup_check.ipynb) and click **Run All**.
 
-If the notification doesn't appear, press `F1`, type `Reopen in Container`, and pick
-**Dev Containers: Reopen in Container**.
+When VS Code asks for a kernel, choose **Python Environments → .venv**. It ends in ✅ when
+you're ready.
 
-> ⚠️ **If you instead get a list of configuration templates** — "Python 3", "Ubuntu", "Anaconda",
-> and so on — **stop and close it.** That is the *Add Dev Container Configuration Files* picker, and
-> it only appears when VS Code cannot find the config this repo already ships. Picking one would
-> overwrite ours. Check that you opened the repository root, and that the Dev Containers extension
-> is installed.
->
-> This repo has exactly one configuration, `.devcontainer/devcontainer.json`, named
-> **NorthTrail Lakehouse Workshop**. You never have to choose it — VS Code finds it.
-
-The first build takes several minutes (it installs Java, Python packages and the Spark JARs). You
-can watch progress via "Starting Dev Container (show log)". After this first time, it reopens in
-seconds.
-
-### 5. Check it worked
-
-When the container is running, the **bottom-left corner of VS Code** reads
-**"Dev Container: NorthTrail Lakehouse Workshop"**. If it doesn't, you are still on your own
-machine and nothing below will work.
-
-Open a terminal in VS Code (`` Ctrl+` ``) — it is now a shell *inside* the container — and run:
-
-```bash
-python -c "import pyspark; print('pyspark', pyspark.__version__)"
-java -version
-```
-
-You want `pyspark 4.0.1` and a Java **17** version string. Both come from the container; neither
-needs to be installed on your laptop.
-
-### 6. Add your storage credentials
-
-Save the `.env` file your facilitator sent you into the **root of this repo** — the folder
-containing this README.
-
-It must be named exactly `.env`, not `participant-07.env`. See [.env.example](.env.example) for the
-shape. It is gitignored, so your token won't end up in a commit.
-
-### 7. Run the connectivity check
-
-Open [notebooks/00_sanity_check.ipynb](notebooks/00_sanity_check.ipynb) and run every cell top to
-bottom. It writes a tiny table to your own storage container, reads it back, and prints ✅ or ❌.
-
-If VS Code asks which kernel to use, choose the interpreter at **`/opt/venv/bin/python`**.
-
-A ✅ means you are done setting up. Anything else — see the table below, then ask your facilitator.
-
-### 8. Start Exercise 1
+### 4. Start Exercise 1
 
 Read [Exercise 1's README](exercises/01_lake_vs_warehouse/), then work through its
 `exercise.ipynb`.
@@ -119,23 +63,12 @@ Read [Exercise 1's README](exercises/01_lake_vs_warehouse/), then work through i
 
 ### If something goes wrong
 
-| What you see | What it means | Fix |
-|---|---|---|
-| A list of config templates ("Python 3", "Ubuntu"…) | VS Code can't find `.devcontainer/` | Close it. Open the repo **root**, and check the Dev Containers extension is installed |
-| `Cannot connect to the Docker daemon` | Docker Desktop isn't running | Start it, wait for the whale icon to settle, then reopen |
-| `Java gateway process exited before sending its port number` | Docker has too little memory | Docker Desktop → Settings → Resources → Memory → 4 GB+ |
-| Build fails downloading packages | A corporate proxy or VPN is intercepting TLS | Try off the VPN if permitted; otherwise tell your facilitator before the session |
-| `No FileSystem for scheme "abfss"` | VS Code opened the folder **outside** the container | Check the bottom-left corner. If it doesn't say "Dev Container", run **Reopen in Container** — the Java driver only exists inside |
-| `ModuleNotFoundError: northtrail` | Same cause as above | Same fix |
-| `No .env found` | The file isn't in the repo root, or isn't named exactly `.env` | Move/rename it next to this README |
-| `Server failed to authenticate` | Your access token expired, or was truncated when copied | Ask your facilitator for a fresh `.env` |
-| The first Spark cell takes ~20 seconds | Normal — that's the JVM starting | Nothing. It's quicker after the first time |
-
-**Why a container rather than just installing things?** Spark doesn't run in Python — it runs in a
-Java virtual machine that Python talks to. On Windows, Spark in local mode additionally needs
-`winutils.exe` and `hadoop.dll` installed and `HADOOP_HOME` set before it will write anything, and
-every `GROUP BY` in exercises 2–4 goes through a local directory. The container means nobody spends
-the workshop installing a JDK.
+| What you see | Fix |
+|---|---|
+| `uv: command not found` right after installing | Open a new terminal (or restart VS Code) so it picks up the new `PATH` |
+| `ModuleNotFoundError: No module named 'duckdb'` or `'northtrail'` | The notebook is on the wrong kernel. Click the kernel name (top right) and pick the `.venv` in this repo. If there's no `.venv`, run `uv sync` first |
+| `uv sync` fails downloading packages | A corporate proxy or VPN is in the way. Try it off the VPN, or tell your facilitator before the session |
+| An exercise's numbers don't match the text after you've been experimenting | Re-run the notebook from the top: each one resets its own tables. Or delete the `lake/` folder to start completely fresh |
 
 Each exercise has a fully worked `solution/` beside it. Use it when you're stuck — but give the
 problem a real go first, because the exercises are built around what you discover by getting stuck.
@@ -148,39 +81,26 @@ problem a real go first, because the exercises are built around what you discove
 
 ```
 exercises/01…05/          one folder per exercise: README.md, exercise.ipynb, solution/
-exercises/_shared/        northtrail.py — Spark session + path helpers, on PYTHONPATH
-notebooks/                00_sanity_check.ipynb
+notebooks/                00_setup_check.ipynb
+src/northtrail/           small helpers the notebooks share (paths, folder listing)
 data/output/              the NorthTrail dataset the exercises read
+lake/                     your lake: everything the notebooks write (created on first run, gitignored)
 pyproject.toml, uv.lock   Python dependencies, locked
-.devcontainer/            the image — Python, Java 17, Spark, Delta, DuckDB, Jupyter
 ```
 
 **`data/output/` is committed on purpose.** The synthetic NorthTrail data is deterministic and
-tiny (280 KB), so it ships with the repo and there is nothing to generate. Exercise 1 reads it
-straight off disk; Exercise 2 copies it into your storage container.
+tiny (280 KB), so it ships with the repo and there is nothing to generate.
 
-## Versions
-
-Python dependencies are declared in [pyproject.toml](pyproject.toml) and locked, whole tree
-included, in [uv.lock](uv.lock). The image installs them with
-[uv](https://docs.astral.sh/uv/) via `uv sync --frozen`, so a rebuild next year resolves to exactly
-the same 109 packages that were tested.
-
-The versions that matter, verified together against live ADLS Gen2:
+## The stack, and why it's this small
 
 | | |
 |---|---|
-| `pyspark` | 4.0.1 — bundles the Hadoop 3.4.1 client jars |
-| `delta-spark` | 4.0.1 — the release paired with Spark 4.0 |
-| `hadoop-azure` | 3.4.1 — the `abfss://` driver, which PySpark does not ship |
-| Java | 17 — from apt in the image, not a Python package |
+| [DuckDB](https://duckdb.org/) | The SQL engine for every exercise. It runs in-process, so there's no server to start |
+| [deltalake](https://delta-io.github.io/delta-rs/) | The Delta Lake table format: writes, `update`, `delete`, `merge`, history, time travel and `restore` |
+| A folder on your disk | The lake |
 
-Note that only the first two are pip-installable. `hadoop-azure` is a Java library, resolved from
-Maven into a pre-warmed cache at `/opt/ivy` when the image is built, which is why the first Spark
-session works without touching the network.
-
-These move as a set. **Spark 3.5 does not work here:** its Hadoop 3.3.4 predates the fixed-SAS
-support that `abfss://` needs, and dropping a newer `hadoop-azure` into it fails mid-write.
-
-Spark runs in local mode throughout — no cluster, no Databricks. The only cloud resource is one
-Standard_LRS storage account.
+In production the lake is object storage (S3, Azure Data Lake, Google Cloud Storage), and the
+engine is often Spark, Databricks, Trino or Snowflake. None of that changes what the exercises
+teach. The Delta log, the catalog, schema evolution, time travel and `MERGE` are the same ideas
+whichever engine drives them, and DuckDB and `deltalake` both accept `s3://` and `abfss://`
+paths. The only difference would be the path prefix and some credentials.

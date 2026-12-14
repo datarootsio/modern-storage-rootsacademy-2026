@@ -15,8 +15,8 @@ Marc, who runs Ops, catches you before standup:
 
 ## What you have
 
-Yesterday's drop, already in your own storage container at `raw/orders/` — three Parquet
-files, about 400 orders between them. The first cell of the notebook puts them there.
+Yesterday's drop, landed in your lake at `lake/raw/orders/` — three Parquet files, about 400
+orders between them. The first cell of the notebook puts them there.
 
 ## Your job
 
