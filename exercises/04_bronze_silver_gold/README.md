@@ -15,7 +15,7 @@ From Sofia, Head of Ops, after the quarterly review:
 
 ## What you have
 
-Three days of exports have accumulated in your container under `raw/batches/`:
+Three days of exports have accumulated under `data/output/lake/raw/batches/`:
 `day1/`, `day2/`, `day3/`. You will process them one at a time, in order, as if each one
 landed the morning it arrived.
 
